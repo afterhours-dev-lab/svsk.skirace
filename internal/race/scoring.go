@@ -24,8 +24,14 @@ type Standings struct {
 	RunsEntered int     `json:"runsEntered"`
 	RunsTotal   int     `json:"runsTotal"`
 	Complete    bool    `json:"complete"`
-	Entries     []Entry `json:"entries"` // ranked teams first, then the others in team order
+	// Ranked reports whether ranks are given yet. One team always matches the
+	// average and two are always equally far from it, so ranking starts with
+	// the third team that has a time.
+	Ranked  bool    `json:"ranked"`
+	Entries []Entry `json:"entries"` // ranked teams first, then the others in team order
 }
+
+const minRanked = 3
 
 // Score computes the standings. Averages are compared as exact fractions, so
 // teams share a rank only on a true tie, never because of rounding.
@@ -36,12 +42,15 @@ func Score(r Race) Standings {
 	}
 	s := Standings{RunsTotal: len(r.Teams) * r.RacersPerTeam * r.RunsPerRacer}
 	teams := make([]scored, len(r.Teams))
-	sum, count := new(big.Rat), int64(0)
+	sum, count, candidates := new(big.Rat), int64(0), int64(0)
 
 	for i, t := range r.Teams {
 		total, n, entered, out, spread := tally(t, r)
 		s.RunsEntered += entered
 		teams[i].entry = Entry{TeamID: t.ID, RunsEntered: entered, Spread: spread}
+		if !out {
+			candidates++
+		}
 		if n == 0 {
 			continue
 		}
@@ -56,6 +65,8 @@ func Score(r Race) Standings {
 		}
 	}
 	s.Complete = s.RunsTotal > 0 && s.RunsEntered >= s.RunsTotal
+
+	s.Ranked = count > 0 && (s.Complete || count >= min(minRanked, candidates))
 
 	if count > 0 {
 		overall := sum.Quo(sum, big.NewRat(count, 1))
@@ -87,7 +98,7 @@ func Score(r Race) Standings {
 	})
 	for i := range teams {
 		t := &teams[i]
-		if t.dist != nil {
+		if t.dist != nil && s.Ranked {
 			t.entry.Rank = i + 1
 			if i > 0 && t.dist.Cmp(teams[i-1].dist) == 0 {
 				t.entry.Rank = teams[i-1].entry.Rank

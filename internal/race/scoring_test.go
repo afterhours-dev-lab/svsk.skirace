@@ -98,6 +98,27 @@ func TestMissingRules(t *testing.T) {
 	}
 }
 
+func TestNoRanksBeforeThirdTeam(t *testing.T) {
+	times := []Time{7000, 7300, 7100, 7200}
+	for n := range 5 {
+		r := newRace("")
+		for i, x := range times {
+			if i >= n {
+				x = 0
+			}
+			r.Teams = append(r.Teams, team(string(rune('a'+i)), x, 0))
+		}
+		s := Score(r)
+		if want := n >= 3; s.Ranked != want || (s.Entries[0].Rank == 1) != want {
+			t.Errorf("%d teams with a time: ranked %v, first rank %d", n, s.Ranked, s.Entries[0].Rank)
+		}
+	}
+	// A finished race is always ranked, even if only one team has a time.
+	if s := Score(newRace("", team("a", 7000, 7000), team("b", -1, -1), team("c", -1, -1))); !s.Ranked {
+		t.Error("finished race is not ranked")
+	}
+}
+
 func TestEmptyRace(t *testing.T) {
 	if s := Score(Race{}); s.HasAverage || s.Complete || len(s.Entries) != 0 {
 		t.Errorf("unexpected standings: %+v", s)

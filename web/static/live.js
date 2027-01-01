@@ -25,6 +25,7 @@ function createLane() {
   const li = document.createElement('li');
   li.innerHTML = `<div class="team"><div class="bib"></div><div><strong></strong><small></small></div></div>
     <div class="track"><div class="span"></div><div class="mark"></div><div class="skier"><svg><use href="#ski"/></svg></div></div>
+    <ul class="start"></ul>
     <div class="diff"><strong><span></span> <i>s</i></strong><small></small></div>`;
   li.runs = new Map();
   return li;
@@ -58,6 +59,7 @@ function draw() {
   if (!state) return;
   const { race, standings, latest, reveal } = state;
   const entries = standings.entries ?? [];
+  const before = standings.runsEntered === 0;
   const teams = new Map(race.teams.map(t => [t.id, t]));
   const runsPerTeam = race.racersPerTeam * race.runsPerRacer;
   const runsOf = t => t.racers.slice(0, race.racersPerTeam).flatMap((p, j) =>
@@ -65,7 +67,9 @@ function draw() {
 
   $('live').dataset.sky = race.sky;
   const rows = narrow() ? entries.length : Math.min(entries.length, PAGE);
-  $('live').className = `${rows > 6 ? 'many' : ''} ${runsPerTeam > MAX_NUMBERED ? 'plain' : ''}`;
+  $('live').className = `${rows > 6 ? 'many' : ''} ${runsPerTeam > MAX_NUMBERED ? 'plain' : ''} ${before ? 'before' : ''}`;
+  $('rule').hidden = !before;
+  $('key').hidden = before;
   $('live').style.setProperty('--rows', rows || 1);
   drawHeader(race, standings, latest, teams, reveal);
   $('dots').textContent = runsPerTeam > MAX_NUMBERED ? 'Läufe des Teams' : 'Läufe des Teams, Zahl = Starter im Team';
@@ -95,17 +99,19 @@ function draw() {
     const winner = reveal === 1 && e.rank === 1;
     li.style.setProperty('--i', i);
     li.style.setProperty('--c', t.color);
-    li.className = [covered && 'covered', !e.hasAverage && 'idle', winner && 'winner', !covered && wasCovered && reveal && 'uncovered',
+    li.className = [!standings.ranked && 'unranked', covered && 'covered', !e.hasAverage && 'idle', winner && 'winner', !covered && wasCovered && reveal && 'uncovered',
       !reveal && e.rank === 1 && 'first'].filter(Boolean).join(' ');
     const q = s => li.querySelector(s);
-    q('.bib').textContent = e.rank || '–';
+    q('.bib').textContent = e.rank || (standings.ranked && e.hasAverage ? '–' : '');
+    drawStarters(q('.start'), before ? t.racers.slice(0, race.racersPerTeam) : []);
     q('.team strong').textContent = covered ? '?' : t.name;
     q('.team small').textContent = covered ? '–' : e.hasAverage
       ? `Ø ${formatTime(e.average)}, ${e.runsEntered} von ${runsPerTeam} Läufen`
-      : e.runsEntered ? `${e.runsEntered} von ${runsPerTeam} Läufen, keine Zeit` : 'Noch nicht gestartet';
+      : e.runsEntered ? `${e.runsEntered} von ${runsPerTeam} Läufen, keine Zeit` : before ? '' : 'Noch nicht gestartet';
     q('.diff strong').style.visibility = e.rank ? '' : 'hidden';
     q('.diff strong span').textContent = covered ? '' : formatDifference(e.difference);
-    q('.diff small').textContent = covered || !e.hasAverage ? '' : e.rank ? `Streuung ${formatSeconds(e.spread)} s` : 'Nicht in der Wertung';
+    q('.diff small').textContent = covered || !e.hasAverage || !standings.ranked ? '' : !e.rank ? 'Nicht in der Wertung'
+      : runsOf(t).length > 1 ? `Streuung ${formatSeconds(e.spread)} s` : '';
     if (e.hasAverage && !covered) drawTrack(li, e, runsOf(t), x, latest?.teamId === t.id && !reveal ? `${latest.racer},${latest.run}` : '');
   });
   showPage();
@@ -113,6 +119,22 @@ function draw() {
   if (reveal !== 1) document.querySelectorAll('.flake').forEach(f => f.remove());
   shownReveal = reveal;
   shownRace = race.id;
+}
+
+// drawStarters fills the start list, which introduces the racers and the
+// numbers that stand for them during the race.
+function drawStarters(list, racers) {
+  list.replaceChildren();
+  if (racers.length > 8) {
+    create('li', '', list).textContent = `${racers.length} Starter`;
+    return;
+  }
+  list.style.setProperty('--columns', racers.length > 4 ? Math.ceil(racers.length / 2) : racers.length);
+  racers.forEach((r, i) => {
+    const li = create('li', '', list);
+    create('b', '', li).textContent = i + 1;
+    create('span', '', li).textContent = r.name || `Starter ${i + 1}`;
+  });
 }
 
 function drawTrack(li, e, runs, x, latestKey) {
@@ -149,8 +171,11 @@ function drawTrack(li, e, runs, x, latestKey) {
 
 function drawHeader(race, s, latest, teams, reveal) {
   $('name').textContent = race.name;
-  $('state').textContent = reveal ? 'Siegerehrung' : s.complete ? `Endstand nach ${s.runsTotal} Läufen` : `Vorläufig, ${s.runsEntered} von ${s.runsTotal} Läufen`;
-  $('avg').textContent = s.hasAverage ? formatTime(s.average) : '–';
+  const before = s.runsEntered === 0;
+  $('state').textContent = before ? `${race.teams.length} Teams, ${race.runsPerRacer === 1 ? '1 Lauf' : `${race.runsPerRacer} Läufe`} pro Starter`
+    : reveal ? 'Siegerehrung' : !s.ranked ? `${s.runsEntered} von ${s.runsTotal} Läufen, Rangliste ab dem 3. Team` : s.complete ? `Endstand nach ${s.runsTotal} Läufen` : `Vorläufig, ${s.runsEntered} von ${s.runsTotal} Läufen`;
+  $('avgLabel').textContent = before ? 'Gleich geht’s los' : 'Gesamtschnitt';
+  $('avg').textContent = before ? 'Start' : s.hasAverage ? formatTime(s.average) : '–';
   const box = $('last');
   box.hidden = !latest || reveal > 0;
   if (latest) {

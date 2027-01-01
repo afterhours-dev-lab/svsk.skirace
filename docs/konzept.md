@@ -13,7 +13,7 @@
 2. **Gesamtschnitt:** Durchschnitt aller Teamschnitte. Jedes Team zählt gleich viel.
 3. **Rangliste:** Der kleinste Abstand zum Gesamtschnitt gewinnt, egal ob schneller oder langsamer.
 
-Gerechnet wird ohne Rundung, angezeigt werden Hundertstel. Bei exaktem Gleichstand teilen sich die Teams den Platz. Solange Läufe fehlen, ist der Stand vorläufig.
+Gerechnet wird ohne Rundung, angezeigt werden Hundertstel. Bei exaktem Gleichstand teilen sich die Teams den Platz. Solange Läufe fehlen, ist der Stand vorläufig. Plätze gibt es erst, wenn drei Teams eine Zeit haben: Ein einzelnes Team trifft den Schnitt immer genau, zwei sind immer gleich weit entfernt.
 
 ## Verwaltung
 
@@ -33,6 +33,7 @@ Der Entwurf liegt in [mockup/live-ansicht.html](mockup/live-ansicht.html).
 - Jedes Team hat eine Spur. Der Skifahrer steht beim Teamschnitt: links schneller, rechts langsamer.
 - Jeder Lauf ist ein Punkt mit der Nummer des Starters im Team. Das Band dahinter zeigt die Streuung vom schnellsten bis zum langsamsten Lauf.
 - Die Spuren sind nach Platz sortiert. Der letzte Lauf ist umrandet und erscheint oben rechts mit Name und Team.
+- Vor dem ersten Lauf steht dort die Startliste mit allen Startern und ihren Nummern sowie eine kurze Erklärung der Wertung.
 - Der Kopfbereich wechselt zwischen Tag- und Nachtrennen.
 - Zum Abschluss kann die Siegerehrung die Teams vom letzten bis zum ersten Platz aufdecken.
 

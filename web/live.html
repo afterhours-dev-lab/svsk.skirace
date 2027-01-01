@@ -20,11 +20,12 @@
 <g id="firs"><path d="M0 212l7.8 -26 7.8 26z"/><path d="M23 211l12.9 -43 12.9 43z"/><path d="M46 210l11.1 -37 11.1 37z"/><path d="M69 209l9.3 -31 9.3 31z"/><path d="M92 208l14.4 -48 14.4 48z"/><path d="M115 207l12.6 -42 12.6 42z"/><path d="M138 212l10.8 -36 10.8 36z"/><path d="M161 211l9.0 -30 9.0 30z"/><path d="M184 210l14.1 -47 14.1 47z"/><path d="M207 209l12.3 -41 12.3 41z"/><path d="M230 208l10.5 -35 10.5 35z"/><path d="M253 207l8.7 -29 8.7 29z"/><path d="M276 212l13.8 -46 13.8 46z"/><path d="M299 211l12.0 -40 12.0 40z"/><path d="M322 210l10.2 -34 10.2 34z"/><path d="M1270 212l7.8 -26 7.8 26z"/><path d="M1293 211l12.9 -43 12.9 43z"/><path d="M1316 210l11.1 -37 11.1 37z"/><path d="M1339 209l9.3 -31 9.3 31z"/><path d="M1362 208l14.4 -48 14.4 48z"/><path d="M1385 207l12.6 -42 12.6 42z"/><path d="M1408 212l10.8 -36 10.8 36z"/><path d="M1431 211l9.0 -30 9.0 30z"/><path d="M1454 210l14.1 -47 14.1 47z"/><path d="M1477 209l12.3 -41 12.3 41z"/><path d="M1500 208l10.5 -35 10.5 35z"/><path d="M1523 207l8.7 -29 8.7 29z"/><path d="M1546 212l13.8 -46 13.8 46z"/><path d="M1569 211l12.0 -40 12.0 40z"/><path d="M1592 210l10.2 -34 10.2 34z"/></g></svg>
 <div class="race"><img alt="Wappen SV Söchtenau-Krottenmühl" src="/static/wappen.png"><div><h1 id="name"></h1><p id="state"></p></div></div>
 <div class="last" id="last"><span>Zuletzt im Ziel</span><b></b><p></p></div>
-<div class="gate"><div class="panel"><span>Gesamtschnitt</span><b id="avg"></b></div></div>
+<div class="gate"><div class="panel"><span id="avgLabel">Gesamtschnitt</span><b id="avg"></b></div></div>
 </header>
 <ol id="lanes"></ol>
 <div id="axis"></div>
-<p class="key">
+<p class="key" id="rule" hidden>Es gewinnt nicht das schnellste Team, sondern das Team, dessen Schnitt dem Gesamtschnitt aller Teams am nächsten kommt.</p>
+<p class="key" id="key">
 <span><svg viewBox="0 0 52 30"><use href="#ski" x="0" y="0" width="52" height="30"/></svg>Teamschnitt</span>
 <span><svg viewBox="0 0 52 30"><rect x="1" y="8" width="50" height="14" rx="7" fill="#c9d3e0"/><g fill="#1e3e67"><circle cx="11" cy="15" r="10"/><circle cx="41" cy="15" r="10"/></g><g fill="#fff" font-size="15" font-weight="700" text-anchor="middle"><text x="11" y="20.5">1</text><text x="41" y="20.5">2</text></g></svg><span id="dots"></span></span>
 <span><svg viewBox="0 0 52 30"><rect x="1" y="8" width="50" height="14" rx="7" fill="#c9d3e0"/></svg>Streuung</span>

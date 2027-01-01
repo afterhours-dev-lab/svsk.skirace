@@ -272,7 +272,7 @@ const teamOf = e => S.race.teams.find(t => t.id === e.teamId) ?? { name: '', col
 function standings() {
   const s = S.standings;
   return `<div class="avg"><span>Gesamtschnitt</span><b>${s.hasAverage ? formatTime(s.average) : '–'}</b></div>
-    <p>${progress()}</p>
+    <p>${progress()}${s.ranked || !s.runsEntered ? '' : '<br><small>Plätze gibt es, sobald 3 Teams eine Zeit haben. Bei zwei Teams wären immer beide gleich weit vom Schnitt entfernt.</small>'}</p>
     <table><thead><tr><th>Platz</th><th>Team</th><th class="num">Schnitt</th><th class="num">Abstand</th></tr></thead><tbody>${(s.entries ?? []).map(e => `
       <tr style="--c:${teamOf(e).color}"><td>${e.rank || '–'}</td><td><span class="dot"></span>${esc(teamOf(e).name)}</td>
       <td class="num">${e.hasAverage ? formatTime(e.average) : ''}</td><td class="num diff">${e.rank ? formatDifference(e.difference) : ''}</td></tr>`).join('')}</tbody></table>`;
