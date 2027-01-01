@@ -59,7 +59,8 @@ func run(port int, dir string, browser bool) error {
 	fmt.Println("SVSK Skirennen läuft.")
 	fmt.Println()
 	fmt.Println("  Verwaltung:", url)
-	fmt.Println("  Renndaten: ", dir)
+	fmt.Println("  Live-Ansicht: http://" + addr + "/live")
+	fmt.Println("  Renndaten:", dir)
 	fmt.Println()
 	fmt.Println("Dieses Fenster während des Rennens offen lassen. Schließen beendet das Programm.")
 	if browser {

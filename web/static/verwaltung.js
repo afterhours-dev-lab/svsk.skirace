@@ -327,10 +327,25 @@ function viewRace() {
     <p class="hint">Alle Rennen und automatischen Sicherungen liegen in diesem Ordner:<br><b>${esc(S.dataDir)}</b></p>`;
 }
 
+// award renders the controls for the award ceremony in the live view.
+function award() {
+  const ranked = (S.standings.entries ?? []).filter(e => e.rank);
+  const names = rank => ranked.filter(e => e.rank === rank).map(e => esc(teamOf(e).name)).join(' und ');
+  if (!S.reveal) {
+    return `<section class="award"><h2>Siegerehrung</h2><p>Verdeckt in der Live-Ansicht alle Teams und deckt sie vom letzten bis zum ersten Platz auf.</p>
+      <div class="bar"><button id="awardStart" ${ranked.length ? '' : 'disabled'}>Siegerehrung starten</button></div></section>`;
+  }
+  const next = ranked.filter(e => e.rank < S.reveal).at(-1)?.rank;
+  return `<section class="award"><h2>Siegerehrung läuft</h2>
+    <p>${next ? `Als Nächstes: <b>Platz ${next}, ${names(next)}</b>` : `Alle Plätze sind aufgedeckt. Sieger: <b>${names(1)}</b>`}</p>
+    <div class="bar">${next ? `<button id="awardNext" class="main">Platz ${next} aufdecken</button>` : ''}<button id="awardStop">Siegerehrung beenden</button></div></section>`;
+}
+
 function viewResult() {
   const s = S.standings;
   return `<div class="result"><h2>${esc(S.race.name)}</h2>
     <p class="big">${progress()}. Gesamtschnitt: <b>${s.hasAverage ? formatTime(s.average) : '–'}</b></p>
+    ${award()}
     <div class="bar"><button id="print">Drucken</button><button id="csv">Für Excel speichern (CSV)</button></div>
     <table><thead><tr><th>Platz</th><th>Team</th><th>Starter</th><th class="num">Teamschnitt</th><th class="num">Abstand</th><th class="num">Streuung</th></tr></thead><tbody>${(s.entries ?? []).map(e => {
       const t = teamOf(e);
@@ -473,7 +488,15 @@ $('view').addEventListener('click', async e => {
   } else if (el.id === 'delete') {
     const [ok] = await ask(`<h2>„${esc(r.name)}“ löschen?</h2><p>Der letzte Stand bleibt als Datei im Ordner „sicherungen“ erhalten und lässt sich von dort wieder laden.</p>`, [['ok', 'Rennen löschen', 'danger'], ['', 'Abbrechen']]);
     if (ok && await act('DELETE', `/api/races/${r.id}`)) toast('Das Rennen ist gelöscht.');
-  } else if (el.id === 'print') print();
+  } else if (el.id === 'awardStart') {
+    if (!S.standings.complete) {
+      const [ok] = await ask('<h2>Es fehlen noch Läufe</h2><p>Die Rangliste ist noch vorläufig. Siegerehrung trotzdem starten?</p>', [['ok', 'Trotzdem starten', 'danger'], ['', 'Abbrechen']]);
+      if (!ok) return;
+    }
+    await act('POST', '/api/reveal/start');
+  } else if (el.id === 'awardNext') await act('POST', '/api/reveal/next');
+  else if (el.id === 'awardStop') await act('POST', '/api/reveal/stop');
+  else if (el.id === 'print') print();
   else if (el.id === 'csv') exportCSV();
 });
 

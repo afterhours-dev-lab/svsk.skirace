@@ -4,10 +4,12 @@ package server
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"io/fs"
 	"net"
 	"net/http"
+	"time"
 
 	"github.com/afterhours-dev-lab/svsk.skirace/internal/race"
 	"github.com/afterhours-dev-lab/svsk.skirace/internal/store"
@@ -25,11 +27,23 @@ func New(s *store.Store, files fs.FS) http.Handler {
 	mux.HandleFunc("GET /verwaltung", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFileFS(w, r, files, "verwaltung.html")
 	})
+	mux.HandleFunc("GET /live", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFileFS(w, r, files, "live.html")
+	})
 	mux.Handle("GET /static/", http.FileServerFS(files))
 
 	mux.HandleFunc("GET /api/state", func(w http.ResponseWriter, r *http.Request) {
 		reply(w, s.State(), nil)
 	})
+	mux.HandleFunc("GET /api/live", func(w http.ResponseWriter, r *http.Request) { stream(w, r, s) })
+	for path, action := range map[string]func() (store.State, error){
+		"start": s.RevealStart, "next": s.RevealNext, "stop": s.RevealStop,
+	} {
+		mux.HandleFunc("POST /api/reveal/"+path, func(w http.ResponseWriter, r *http.Request) {
+			st, err := action()
+			reply(w, st, err)
+		})
+	}
 	mux.HandleFunc("PUT /api/race", func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
 			Rev  int64     `json:"rev"`
@@ -90,6 +104,37 @@ func localOnly(next http.Handler) http.Handler {
 		w.Header().Set("Cache-Control", "no-store")
 		next.ServeHTTP(w, r)
 	})
+}
+
+// stream sends the live state as server-sent events: once at the start and
+// again after every change. Comments in between reveal dead connections.
+func stream(w http.ResponseWriter, r *http.Request, s *store.Store) {
+	w.Header().Set("Content-Type", "text/event-stream")
+	rc := http.NewResponseController(w)
+	beat := time.NewTicker(15 * time.Second)
+	defer beat.Stop()
+	for {
+		state, changed := s.Live()
+		data, err := json.Marshal(state)
+		if err != nil {
+			return
+		}
+		if _, err := fmt.Fprintf(w, "retry: 1000\ndata: %s\n\n", data); err != nil || rc.Flush() != nil {
+			return
+		}
+		for waiting := true; waiting; {
+			select {
+			case <-changed:
+				waiting = false
+			case <-beat.C:
+				if _, err := io.WriteString(w, ":\n\n"); err != nil || rc.Flush() != nil {
+					return
+				}
+			case <-r.Context().Done():
+				return
+			}
+		}
+	}
 }
 
 func body(w http.ResponseWriter, r *http.Request) ([]byte, bool) {

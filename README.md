@@ -2,7 +2,7 @@
 
 Programm für Team-Skirennen des SC Söchtenau. Es gewinnt nicht das schnellste Team, sondern das Team, dessen Durchschnittszeit dem Gesamtschnitt aller Teams am nächsten kommt.
 
-Geplant ist eine einzelne Programmdatei für Windows und Mac, ohne Installation und ohne Internet, mit zwei Oberflächen im Browser:
+Das Programm ist eine einzelne Datei für Windows und Mac, ohne Installation und ohne Internet, mit zwei Oberflächen im Browser:
 
 - **Verwaltung** (`/verwaltung`): Teams, Starter und Zeiten eingeben
 - **Live-Ansicht** (`/live`): Zwischenstand für die Zuschauer auf einem zweiten Bildschirm
@@ -15,10 +15,19 @@ Geplant ist eine einzelne Programmdatei für Windows und Mac, ohne Installation 
 | Entwurf der Live-Ansicht | fertig, siehe [docs/mockup/live-ansicht.html](docs/mockup/live-ansicht.html) (herunterladen und im Browser öffnen) |
 | Wertung | fertig und getestet, siehe `internal/race` |
 | Verwaltung mit Speichern und Sicherungen | fertig und getestet |
-| Live-Ansicht | offen |
-| Programme für Windows und Mac | offen |
+| Live-Ansicht mit Siegerehrung | fertig und getestet |
+| Programme für Windows und Mac | Testversionen lassen sich bauen, auf echten Geräten noch nicht geprüft |
 
 Was noch mit der Rennleitung zu klären ist, steht in [docs/offene-fragen.md](docs/offene-fragen.md).
+
+## Live-Ansicht
+
+In der Verwaltung öffnet „Live-Ansicht öffnen“ ein eigenes Fenster. Auf den zweiten Bildschirm ziehen und doppelklicken, dann füllt es den ganzen Bildschirm. Ein weiterer Doppelklick oder Esc beendet das Vollbild.
+
+- Jede Eingabe erscheint sofort. Nach einer Unterbrechung verbindet sich die Ansicht von selbst wieder.
+- Gezeigt wird immer das Rennen, das in der Verwaltung ausgewählt ist.
+- Bei mehr als 10 Teams wechselt die Ansicht alle 12 Sekunden die Seite.
+- Die Siegerehrung wird in der Verwaltung unter „Ergebnis“ gesteuert und deckt die Plätze vom letzten bis zum ersten auf.
 
 ## Sicherungen
 

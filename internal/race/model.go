@@ -33,6 +33,8 @@ const (
 type Run struct {
 	Status RunStatus `json:"status"`
 	Time   Time      `json:"time"` // only meaningful for StatusOK
+	// Seq orders runs by when they were entered. Correcting a run keeps it.
+	Seq int64 `json:"seq,omitempty"`
 }
 
 // Racer is a team member. The position in Team.Racers is the starter number.

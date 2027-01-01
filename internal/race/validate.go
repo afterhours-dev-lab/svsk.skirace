@@ -110,6 +110,9 @@ func (t *Team) normalize(index, racers, runs int) error {
 		}
 		for k := range p.Runs {
 			run := &p.Runs[k]
+			if run.Status == StatusOpen || run.Seq < 0 {
+				run.Seq = 0
+			}
 			switch run.Status {
 			case StatusOK:
 				if run.Time <= 0 || run.Time > maxTime {

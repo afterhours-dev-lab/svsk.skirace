@@ -20,6 +20,7 @@ button.danger{color:var(--bad);border-color:var(--bad)}
 header select{max-width:280px;font-weight:600}
 nav{display:flex;gap:4px;padding:0 24px;background:var(--blue)}
 nav a{padding:11px 18px;color:#fff;text-decoration:none;font-weight:600;border-bottom:4px solid transparent}
+nav .live{margin-left:auto}
 nav a:hover{background:#2b5080}
 nav a[aria-current]{border-color:var(--yellow)}
 #offline,#warnings{padding:12px 24px;background:#ffdad5;color:#5c0f09;font-weight:600}
@@ -69,6 +70,8 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--blue)}
 small{color:var(--soft);font-weight:500}
 .bar{display:flex;gap:10px;margin:18px 0}
 .result{max-width:980px}
+.award{margin:0 0 22px;padding:16px 18px;background:#fff;border-left:8px solid var(--yellow)}
+.award h2{margin-bottom:6px}.award p{margin:0}.award .bar{margin:12px 0 0}
 .result .big{font-size:20px}
 .result tr.win td{background:#fbfbc4;font-weight:700}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(680px,92vw);background:var(--ink);color:#fff;padding:13px 20px;border-radius:4px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -79,4 +82,4 @@ dialog p{margin:0 0 14px}
 dialog input{width:100%}
 dialog .bar{flex-wrap:wrap;justify-content:flex-end;margin:20px 0 0}
 @media(max-width:1050px){.times{grid-template-columns:minmax(0,1fr)}aside{position:static;grid-row:1}}
-@media print{header,nav,.bar,#toast,#warnings,#offline{display:none!important}body{background:#fff}main{padding:0;max-width:none}.result{max-width:none}}
+@media print{header,nav,.bar,.award,#toast,#warnings,#offline{display:none!important}body{background:#fff}main{padding:0;max-width:none}.result{max-width:none}}

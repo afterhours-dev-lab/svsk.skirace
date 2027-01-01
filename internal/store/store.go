@@ -41,6 +41,7 @@ type Store struct {
 	docs     map[string]*doc
 	current  string
 	warnings []string
+	changed  chan struct{} // closed and replaced on every change
 }
 
 type doc struct {
@@ -48,6 +49,7 @@ type doc struct {
 	savedAt    time.Time
 	undo       []race.Race
 	lastBackup time.Time
+	reveal     int // see Live.Reveal
 }
 
 // Summary describes one race in the race list.
@@ -70,12 +72,13 @@ type State struct {
 	Standings race.Standings `json:"standings"`
 	DataDir   string         `json:"dataDir"`
 	Warnings  []string       `json:"warnings"`
+	Reveal    int            `json:"reveal"` // see Live.Reveal
 }
 
 // Open loads all races from dir and creates a first race if there is none.
 // Files that cannot be read are left untouched and reported as warnings.
 func Open(dir string) (*Store, error) {
-	s := &Store{dir: dir, docs: map[string]*doc{}, warnings: []string{}}
+	s := &Store{dir: dir, docs: map[string]*doc{}, warnings: []string{}, changed: make(chan struct{})}
 	for _, d := range []string{s.racesDir(), s.backupDir()} {
 		if err := os.MkdirAll(d, 0o755); err != nil {
 			return nil, err
@@ -125,7 +128,7 @@ func (s *Store) State() State {
 func (s *Store) state() State {
 	d := s.docs[s.current]
 	st := State{Race: d.race, Rev: d.rev(), SavedAt: d.savedAt, CanUndo: len(d.undo) > 0,
-		Standings: race.Score(d.race), DataDir: s.dir, Warnings: s.warnings}
+		Standings: race.Score(d.race), DataDir: s.dir, Warnings: s.warnings, Reveal: d.reveal}
 	for _, d := range s.docs {
 		st.Races = append(st.Races, d.summary())
 	}
@@ -154,6 +157,7 @@ func (s *Store) Update(r race.Race, rev int64) (State, error) {
 	if err := r.Normalize(); err != nil {
 		return s.state(), err
 	}
+	r.Renumber(d.race)
 	return s.replace(d, r, false)
 }
 
@@ -299,6 +303,7 @@ func (s *Store) replace(d *doc, r race.Race, forceBackup bool) (State, error) {
 		d.undo = slices.Clone(d.undo[1:])
 	}
 	d.race, d.savedAt = r, at
+	s.notify()
 	return s.state(), nil
 }
 
@@ -333,6 +338,7 @@ func (s *Store) setCurrent(id string) error {
 		return fmt.Errorf("%w: %v", ErrSave, err)
 	}
 	s.current = id
+	s.notify()
 	return nil
 }
 
