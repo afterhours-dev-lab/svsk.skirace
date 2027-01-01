@@ -14,18 +14,36 @@ Geplant ist eine einzelne Programmdatei für Windows und Mac, ohne Installation 
 | Konzept | fertig, siehe [docs/konzept.md](docs/konzept.md) |
 | Entwurf der Live-Ansicht | fertig, siehe [docs/mockup/live-ansicht.html](docs/mockup/live-ansicht.html) (herunterladen und im Browser öffnen) |
 | Wertung | fertig und getestet, siehe `internal/race` |
-| Verwaltung | offen |
+| Verwaltung mit Speichern und Sicherungen | fertig und getestet |
 | Live-Ansicht | offen |
 | Programme für Windows und Mac | offen |
 
 Was noch mit der Rennleitung zu klären ist, steht in [docs/offene-fragen.md](docs/offene-fragen.md).
+
+## Sicherungen
+
+- **Sicherung speichern** legt das gewählte Rennen jederzeit als JSON-Datei im Download-Ordner ab, auch wenn das Programm selbst gerade nicht mehr läuft.
+- **Sicherung laden** prüft die Datei und zeigt ihren Inhalt, bevor etwas geändert wird. Gibt es das Rennen schon, lässt es sich als Kopie laden oder ersetzen. Das Ersetzen kann rückgängig gemacht werden.
+- Zusätzlich wird jede Eingabe sofort gespeichert. Bei Änderungen entsteht höchstens einmal pro Minute eine automatische Sicherung, die letzten 50 je Rennen bleiben erhalten. Der Ordner dafür steht in der Verwaltung unter „Rennen“. Auch diese Dateien lassen sich laden.
 
 ## Entwicklung
 
 Benötigt wird [Go](https://go.dev/dl/) ab Version 1.25.
 
 ```bash
+go run .
+```
+
+```bash
 go test ./...
 ```
 
+Programme für andere Systeme entstehen mit `GOOS` und `GOARCH`, zum Beispiel für Windows:
+
+```bash
+GOOS=windows GOARCH=amd64 go build -o dist/Skirennen.exe .
+```
+
 Der Quellcode ist auf Englisch, alles Sichtbare auf Deutsch.
+
+Die Schriften Barlow und Bebas Neue stehen unter der SIL Open Font License, siehe `web/static/fonts/LICENSE.txt`.

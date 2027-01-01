@@ -49,7 +49,7 @@ h1{margin:0;font:400 3.2rem/.95 "Bebas Neue","Arial Narrow",Arial,sans-serif}
 .run{--d:1.15rem;top:calc(50% + 1.3rem);width:var(--d);height:var(--d);margin-left:calc(var(--d)/-2);border-radius:50%;background:var(--c);color:#fff;font-size:.95rem;font-weight:700;line-height:var(--d);text-align:center;z-index:2}
 .run[hidden],.tick[hidden]{display:none}
 .run.new{z-index:3;box-shadow:0 0 0 .1rem #fff,0 0 0 .26rem var(--ink)}
-.mark{top:calc(50% + .5rem);width:.2rem;margin-left:-.1rem;height:2.3rem;background:var(--ink);z-index:1}
+.mark{top:0;bottom:0;width:.24rem;margin-left:-.12rem;background:var(--ink);z-index:2}
 .skier{top:calc(50% - 2.55rem);width:5rem;height:3.4rem;margin-left:-2.5rem;color:var(--c);z-index:3}
 .skier svg{width:100%;height:100%;overflow:visible;display:block}
 .skier.flip svg{transform:scaleX(-1)}
@@ -69,17 +69,16 @@ button:hover{background:#d9e8fb}button:focus-visible{outline:3px solid #7fb4ff;o
 .many .team strong{font-size:1.55rem;line-height:1}.many .diff strong{font-size:1.9rem;line-height:1}.many .diff strong i{font-size:1.1rem}.many small{display:block;line-height:1.15;font-size:1rem}
 .many .skier{width:3.3rem;height:2.24rem;margin-left:-1.65rem;top:calc(50% - 1.62rem)}
 .many .trail{top:calc(50% + .24rem);height:.36rem;border-width:.1rem 0}
-.many .span{top:calc(50% + .78rem);height:.7rem}.many .tick{top:calc(50% + .45rem);height:.4rem}.many .run{--d:1rem;top:calc(50% + .63rem);font-size:.86rem}
-.many .mark{top:calc(50% + .4rem);height:1.28rem}}
+.many .span{top:calc(50% + .78rem);height:.7rem}.many .tick{top:calc(50% + .45rem);height:.4rem}.many .run{--d:1rem;top:calc(50% + .63rem);font-size:.86rem}}
 @media(max-width:800px){:root{--side:0%}
 header{height:17.6rem}.race,.last{top:1rem;width:auto;max-width:47%}.race{left:1rem}.last{right:1rem}
 h1,.last b{font-size:1.7rem}.race p,.last p,.last span{font-size:1rem}.gate{height:9.4rem;width:14rem}.panel b{font-size:3.4rem}.race{gap:.6rem}.race img{width:2.8rem}
 #lanes{min-height:calc(var(--n)*9.2rem)}
 #lanes li{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:4.1rem minmax(0,1fr);align-items:end}
 .track{grid-row:2;grid-column:1/-1;margin:0 1rem;height:100%}.team{padding-left:1rem;gap:.7rem}.diff{padding-right:1rem}
-.team,.diff{position:relative;z-index:4}.bib{width:2.7rem;height:2.9rem;font-size:1.7rem}.team strong{font-size:1.5rem}.diff strong{font-size:1.8rem}
+.mark{top:-4.1rem}.team,.diff{position:relative;z-index:4;text-shadow:0 0 .2rem var(--snow),0 0 .2rem var(--snow),0 0 .2rem var(--snow),0 0 .3rem var(--snow)}.bib{text-shadow:none}.bib{width:2.7rem;height:2.9rem;font-size:1.7rem}.team strong{font-size:1.5rem}.diff strong{font-size:1.8rem}
 .team small,.diff small{font-size:.95rem}.skier{width:4rem;margin-left:-2rem;height:2.72rem;top:calc(50% - 1.95rem)}
-#lanes::before{display:none}#lanes li::before{content:"";position:absolute;left:50%;top:4.1rem;bottom:0;width:.5rem;margin-left:-.25rem;background:var(--gate);border:solid var(--dye);border-width:0 .11rem}#axis{margin:0 1rem}#axis .w{display:none}}
+#lanes::before{display:none}#lanes li::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:.5rem;margin-left:-.25rem;background:var(--gate);border:solid var(--dye);border-width:0 .11rem}#axis{margin:0 1rem}#axis .w{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <main id="live" data-sky="night">
@@ -140,13 +139,19 @@ const draw=fresh=>{
  const X=x=>50+(x-G)/D*50;
  // Move dots with nearly equal times apart, by as little as possible; ticks keep the true position
  const W=rows[0].querySelector('.track').clientWidth,w=rows[0].querySelector('.run').offsetWidth*1.06/W*100;
- const spread=r=>{const o=r.map((x,j)=>j).sort((a,b)=>r[a]-r[b]),B=[];
+ const spread=(r,m)=>{const o=r.map((x,j)=>j).sort((a,b)=>r[a]-r[b]),B=[];
   o.forEach((j,k)=>{B.push({s:X(r[j])-k*w,n:1});while(B.length>1&&B.at(-2).s/B.at(-2).n>B.at(-1).s/B.at(-1).n){const z=B.pop();B.at(-1).s+=z.s;B.at(-1).n+=z.n}});
-  const P=[];let k=0;for(const b of B)for(let i=0;i<b.n;i++,k++)P[o[k]]=b.s/b.n+k*w;return P};
+  const P=[];let k=0;for(const b of B)for(let i=0;i<b.n;i++,k++)P[o[k]]=b.s/b.n+k*w;
+  // Keep the dots clear of the team average line at m
+  const gap=w*.5+.16*parseFloat(getComputedStyle(document.documentElement).fontSize)/W*100;
+  let cut=o.findIndex(j=>X(r[j])>=m);if(cut<0)cut=o.length;
+  for(let i=cut-1,max=m-gap;i>=0;i--,max-=w)P[o[i]]=max=Math.min(max,P[o[i]]);
+  for(let i=cut,min=m+gap;i<o.length;i++,min+=w)P[o[i]]=min=Math.max(min,P[o[i]]);
+  return P};
  const li=(done-1)%N,lr=Math.floor((done-1)/N);
  st.forEach(s=>s.d=Math.round(Math.abs(s.m-G)*1e6)/1e6);
  st.sort((a,b)=>a.d-b.d);
- st.forEach((s,k)=>{const e=rows[s.i],q=c=>e.querySelector(c),lo=Math.min(...s.r),hi=Math.max(...s.r),m=X(s.m),P=spread(s.r),p0=Math.min(...P),p1=Math.max(...P);
+ st.forEach((s,k)=>{const e=rows[s.i],q=c=>e.querySelector(c),lo=Math.min(...s.r),hi=Math.max(...s.r),m=X(s.m),P=spread(s.r,m),p0=Math.min(...P),p1=Math.max(...P);
   e.style.setProperty('--i',k);e.className=k?'':'first';
   q('.bib').textContent=1+st.filter(o=>o.d<s.d).length;
   q('.team small').textContent=`Ø ${time(s.m)}, ${s.r.length} von 6 Läufen`;

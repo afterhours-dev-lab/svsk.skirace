@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verwaltung – Skirennen</title>
+<link rel="icon" href="/static/wappen.png">
+<link rel="stylesheet" href="/static/fonts.css">
+<link rel="stylesheet" href="/static/verwaltung.css">
+</head>
+<body>
+<header>
+  <img src="/static/wappen.png" alt="">
+  <h1>Rennverwaltung</h1>
+  <select id="races" aria-label="Rennen auswählen"></select>
+  <button id="new">Neues Rennen</button>
+  <p id="saved" role="status"></p>
+  <button id="undo">Rückgängig</button>
+  <button id="import">Sicherung laden</button>
+  <button id="export" class="main">Sicherung speichern</button>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+</header>
+<nav>
+  <a href="#zeiten">Zeiten</a>
+  <a href="#teams">Teams</a>
+  <a href="#rennen">Rennen</a>
+  <a href="#ergebnis">Ergebnis</a>
+</nav>
+<div id="offline" role="alert" hidden>Das Programm ist nicht erreichbar. Neue Eingaben sind noch nicht gespeichert. Mit „Sicherung speichern“ sicherst du sie als Datei. Sobald das Programm wieder läuft, wird automatisch gespeichert.</div>
+<div id="warnings" role="alert" hidden></div>
+<main id="view"></main>
+<div id="toast" role="status"></div>
+<dialog id="dialog"></dialog>
+<script type="module" src="/static/verwaltung.js"></script>
+</body>
+</html>

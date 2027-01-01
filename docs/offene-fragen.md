@@ -13,3 +13,4 @@ Keine der Fragen hält die Entwicklung auf. Bis zur Antwort gilt jeweils die Ann
 4. **Gleichstand:** Teilen sich die Teams den Platz (**Annahme**), oder gibt es ein weiteres Kriterium?
 5. **Sichtbarer Gesamtschnitt:** Ist es in Ordnung, dass späte Starter gezielt auf den Gesamtschnitt fahren können (**Annahme: ja**)?
 6. **Wappen:** Gibt es das Vereinswappen größer als 99 × 99 Pixel? Auf dem Beamer wäre es schärfer.
+7. **Startnummern:** Gibt es eine durchgehende Startnummer über alle Teams hinweg, oder wird in jedem Team von 1 an gezählt (**Annahme**)? Davon hängt ab, welche Zahl in den Punkten der Live-Ansicht steht.

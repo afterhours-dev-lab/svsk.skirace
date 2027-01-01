@@ -22,6 +22,7 @@ Gerechnet wird ohne Rundung, angezeigt werden Hundertstel. Bei exaktem Gleichsta
 - **Zeiten:** Tabelle aus Startern und Läufen, mit der Tastatur bedienbar. Aus `11234` wird `1:12,34`.
 - **Status je Lauf:** gewertet, nicht gestartet, ausgeschieden, disqualifiziert
 - **Sicherheit:** Warnung bei unplausiblen Zeiten, Eingaben lassen sich rückgängig machen
+- **Sicherung:** Jedes Rennen lässt sich jederzeit als JSON-Datei speichern und wieder laden, auch auf einem anderen Computer
 - **Ausgabe:** CSV für Excel und druckbare Ergebnisliste
 
 ## Live-Ansicht

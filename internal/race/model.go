@@ -51,6 +51,7 @@ type Team struct {
 
 // Race is a complete race with its settings.
 type Race struct {
+	ID            string      `json:"id"`
 	Name          string      `json:"name"`
 	Sky           Sky         `json:"sky"`
 	RacersPerTeam int         `json:"racersPerTeam"`
